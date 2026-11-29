@@ -258,3 +258,8 @@ A run is **invalid** and repeated if any agent ended with a provider quota or ra
   - Pilot: `parallel-regions-efficient` on 955cbed (`hy4-effpilot4-new`) paired with the same condition on the benchmark build 185b8ba (`hy4-effpilot4-old`), 2 rounds.
   - Outcomes: overlaps per run, steps per marker resolution, coordination tokens, time, the spread between runs, and the usual correctness gate.
   - The benchmark resumes afterwards. If the mechanisms are kept, it is re-registered on the final build.
+- **2026-11-29: feature pilot, run 1 failed; finish-order integration (concord 192af58).**
+  - `hy4-effpilot4` run 11 on 955cbed (precise marker holds plus hotspot warnings): 487/652, three integration conflicts (`html-blocks`, `images-autolinks`, `lists` in `blocks.py` and `render.py`). Stopped (stop-bad-tests-early).
+  - Diagnosis: every pair of branches merges cleanly, even with plain `git merge-tree`. Integration in dependency order fails at `code-blocks` (resolved by union) and then at the three branches that already contained differently combined copies of the same insertions. Replayed in **finish order**, the same branches merge with a single union-able overlap. During the run, each finishing agent receives the earlier finishers' code, placed first; integration must follow the same order.
+  - Fix (192af58, lean): branches are integrated in the order agents last finished; agents that never finished follow in dependency order. The 31 hotspot warnings of that run were noisy, since nearly every agent edits the shared files; the warnings are removed. Precise marker holds stay.
+  - The paired pilot restarts: `hy4-effpilot4-new` (192af58) vs `hy4-effpilot4-old` (185b8ba), 2 rounds. The failed run is kept as `failed-955cbed-*`.
