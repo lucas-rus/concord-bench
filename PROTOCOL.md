@@ -252,3 +252,9 @@ A run is **invalid** and repeated if any agent ended with a provider quota or ra
   - The benchmark restarts from scratch in `hy4-eff2`, with the same design, conditions, n, outcomes and correctness gate as registered for 142e858.
 - **2026-11-28, 19:21: `hy4-eff2` run 11 restarted after an internet outage.** The machine lost internet access from about 19:09 to 19:19, during the first efficient run (48 network resumes; all agents survived, the last ones on resume attempt 4 of 5). The run's time and tokens are not comparable, so it was stopped (`stopped-outage-*`) and restarted at once.
   - Product fix after this (not in the frozen build): when a turn ends because a host cannot be resolved, the runner waits for the network to return (up to 30 min) instead of spending resume attempts.
+- **2026-11-29, 02:57: efficiency benchmark paused after round 2's integrator run, to pilot two general mechanisms (concord 955cbed, lean only):**
+  - **Precise conflict-marker holds:** files and counts, whose side is whose, the other agent's ticket.
+  - **Live hotspot warnings:** an agent editing a file where two others already collided is told once where.
+  - Pilot: `parallel-regions-efficient` on 955cbed (`hy4-effpilot4-new`) paired with the same condition on the benchmark build 185b8ba (`hy4-effpilot4-old`), 2 rounds.
+  - Outcomes: overlaps per run, steps per marker resolution, coordination tokens, time, the spread between runs, and the usual correctness gate.
+  - The benchmark resumes afterwards. If the mechanisms are kept, it is re-registered on the final build.
