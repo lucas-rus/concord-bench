@@ -269,3 +269,9 @@ A run is **invalid** and repeated if any agent ended with a provider quota or ra
     - 185b8ba: 652/652, 0 conflicts, 29.8 min, 69.9M tokens, invalid (two provider errors).
     - The pair mainly shows that 192af58 runs correctly: with 18 overlaps and 2 conflict-marker merges, the finish-order integration needed no union. It does not show by itself that 192af58 is cheaper, since the 185b8ba run had fewer coordination events but slower agents. Pilot round 2 is skipped in favour of the benchmark.
   - Benchmark `hy4-eff3`: same design as registered for 142e858 and 185b8ba. Conditions `parallel-regions-efficient`, `parallel-integrator` and `parallel-regions` (`--no-lean`), all on 192af58, interleaved in rounds 11–13, n = 3. Same correctness gate and outcomes; coordination tokens are primary. The partial `hy4-eff2` runs (185b8ba) are reported separately.
+- **2026-11-29: efficiency benchmark re-registered on concord 192af58, before any run.**
+  - Pilot `hy4-effpilot4`, round 1:
+    - 192af58: 652/652, 0 conflicts, 18.2 min, 59.6M tokens (50.0M work, 9.6M coordination), $0.42.
+    - 185b8ba: 652/652, 0 conflicts, 29.8 min, 69.9M tokens, invalid (two provider errors).
+    - The pair mainly shows that 192af58 runs correctly: with 18 overlaps and 2 conflict-marker merges, the finish-order integration needed no union. It does not show by itself that 192af58 is cheaper, since the 185b8ba run had fewer coordination events but slower agents. Pilot round 2 is skipped in favour of the benchmark.
+  - Benchmark `hy4-eff3`: same design as registered for 142e858 and 185b8ba. Conditions `parallel-regions-efficient`, `parallel-integrator` and `parallel-regions` (`--no-lean`), all on 192af58, interleaved in rounds 11–13, n = 3. Same correctness gate and outcomes; coordination tokens are primary. The partial `hy4-eff2` runs (185b8ba) are reported separately.
