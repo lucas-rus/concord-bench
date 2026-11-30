@@ -84,7 +84,7 @@ def main() -> int:
     rows = []
     for root in args.results:
         for run_dir in sorted(p for p in root.iterdir() if p.is_dir() and (p / "runs").is_dir()):
-            if run_dir.name.startswith(("invalid", "superseded")):
+            if run_dir.name.startswith(("invalid", "superseded", "stopped", "failed")):
                 continue
             t = run_tokens(run_dir)
             model = next(
