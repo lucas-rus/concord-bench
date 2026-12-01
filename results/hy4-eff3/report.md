@@ -16,7 +16,7 @@ Concord 192af58, `opencode-go/hy4-flash-free`, 12-agent CommonMark 0.31.2 (652 s
 | `parallel-integrator` | 12 | 652/652 | 0 | 9 | 27.2 | 59.2 | 34.9 | 24.3 | 1.75 | $0.431 |
 | `parallel-integrator` | 13 | 652/652 | 0 | 10 | 45.9 | 85.6 | 49.5 | 36.1 | 2.27 | $0.565 |
 
-Integrator round 12 was repeated twice under the protocol's validity rules: once stopped while the benchmark was paused at the user's request (`stopped-*`), once invalid after a provider quota error (`invalid-retry1-*`). Neither is counted.
+Integrator round 12 was repeated twice under the protocol's validity rules: once stopped while the benchmark was paused (`stopped-*`), once invalid after a provider quota error (`invalid-retry1-*`). Neither is counted.
 
 ## Comparison (mean ± SD, n = 3 each; Mann–Whitney U two-sided, Cliff's δ = efficient vs integrator)
 
