@@ -35,6 +35,19 @@ Pre-registered tests (Mann–Whitney U, Holm-corrected, Cliff's δ), region cohe
 
 Efficient Concord was faster, used fewer coordination tokens and cost less in all nine pairings (Cliff's δ = −1.00, p = 0.10, the smallest possible with n = 3); total tokens do not differ clearly (δ = +0.11). Against the main study's region coherence (previous gate), it runs in about the same time with about 26% fewer tokens and 23% lower cost.
 
+**With a second model: DeepSeek V4.1 Flash** (`opencode-go/deepseek-v4.1-flash`; efficient Concord 0.2.4 against `parallel-integrator`; means per run, cost at the provider's list price; [protocol](PROTOCOL.md)). Correctness was the same as the integrator's on every benchmark (CommonMark 652/652 and dispecerat 48/48 in every run; on the real product sprint every miss was in an agent's own ticket code, under both conditions), and Concord had no merge conflicts where the integrator resolved 1–10 per run:
+
+| Benchmark | Condition | n | Time | Tokens | Cost |
+|---|---|---|---|---|---|
+| 12-agent CommonMark | **Concord 0.2.4** | 2 | **20.6 min** | **34.6M** | **$1.00** |
+| | Integrator | 4 | 31.7 min | 43.8M | $1.15 |
+| Real product sprint (5 agents, a week of a private Next.js/Postgres app) | **Concord 0.2.4** | 2 | **16.7 min** | **31.5M** | **$0.69** |
+| | Integrator | 3 | 19.1 min | 33.6M | $0.76 |
+| 6-agent TypeScript dispecerat | **Concord 0.2.2** | 2 | **3.7 min** | **2.1M** | **$0.16** |
+| | Integrator | 2 | 6.8 min | 4.0M | $0.21 |
+
+On CommonMark that is about 35% faster, 21% fewer tokens and 13% cheaper than the integrator. Exploratory: n = 2 Concord runs per benchmark (0.2.4 was measured in a pilot after the fixes that made it), so read these as a sign, not a test.
+
 ### 2. `projects/dispecerat` — TypeScript 5 (`strict`), 6 Parallel Agents, Zero-Config `--test-cmd`
 
 Six parallel agents build a Bucharest field-service dispatch engine (`DemoBackend` in `lib/demo/mock-server.ts`, shared `lib/types.ts`, and `@/lib/...` tsconfig root path-alias modules: `skills-matching`, `geo-ranking`, `dispatch-lifecycle`, `clients-pv-reports`, `projects-timing`, `freshness-sla`).
