@@ -1,14 +1,10 @@
 {
-  "name": "pulseboard-frontend",
+  "name": "trackhub-frontend",
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc",
-    "test": "tsc && node --test dist/tests/*.test.js"
-  },
-  "devDependencies": {
-    "@types/node": "^22.0.0",
-    "typescript": "^5.7.0"
+    "build": "tsc"
   }
 }

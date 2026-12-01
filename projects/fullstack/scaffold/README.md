@@ -1,12 +1,11 @@
-# PulseBoard
+# TrackHub — Polyglot Full-Stack Issue & SLA Tracker
 
-Full-stack issue & sprint tracker benchmark (SQLite + Python HTTP API + strict TypeScript frontend).
+Monorepo with three layers:
+- `db/schema.sql`: SQLite schema (`CREATE TABLE ...`).
+- `backend/app/`: Pure Python 3 (stdlib only) HTTP API (`@app.get/post/patch/put/delete("/api/...")`) backed by SQLite.
+- `frontend/`: Strict TypeScript (`strict: true`, `@/*` path aliases) client & workflow layer calling the backend via `fetch("/api/...")`.
 
-## Layout
-- `db/schema.sql` — SQLite schema (foreign keys enabled)
-- `backend/db.py` — SQLite connection & schema bootstrap
-- `backend/app.py` — Decorator-based HTTP router (`@app.get`, `@app.post`, `@app.patch`, `@app.delete`) and `create_server()`
-- `backend/server.py` — CLI server (`PULSEBOARD_HOST`, `PULSEBOARD_PORT`, `PULSEBOARD_DB`)
-- `frontend/src/types.ts` — Shared TypeScript domain interfaces
-- `frontend/src/api.ts` — `PulseClient` HTTP client using `fetch`
-- `scripts/test.sh` — Runs backend `pytest` + frontend `tsc --noEmit` + `node --test`
+## Running tests
+```bash
+./scripts/run-tests.sh
+```

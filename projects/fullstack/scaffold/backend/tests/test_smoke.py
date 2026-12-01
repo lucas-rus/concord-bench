@@ -1,10 +1,12 @@
-"""Smoke test for the PulseBoard backend scaffold."""
+"""Smoke tests for TrackHub backend."""
 
-from backend.app import app
+from pathlib import Path
+
+from backend.app.routes import create_app
 
 
-def test_health(tmp_path):
-    db_file = str(tmp_path / "test.sqlite3")
-    status, payload = app.dispatch("GET", "/api/health", db_path=db_file)
-    assert status == 200
-    assert payload == {"status": "ok", "service": "pulseboard"}
+def test_health(tmp_path: Path) -> None:
+    app = create_app(str(tmp_path / "test.db"))
+    resp = app.dispatch("GET", "/api/health")
+    assert resp.status == 200
+    assert resp.body == {"status": "ok"}
