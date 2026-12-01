@@ -24,7 +24,7 @@ Main study (pre-registered in [PROTOCOL.md](PROTOCOL.md)): `opencode-go/hy4-flas
 | Seamlock, peer merge (`parallel-seamlock`: `--mode enforce --peer-merge`) | 3 | 652 in every run | 0 | 0 | 27.1 ± 3.5 min (2.4×) |
 | **Seamlock, region coherence (`parallel-regions`: `--mode enforce --regions`)** | **5** | **652 in every run** | **0** | **0** | **20.8 ± 1.9 min (3.1×)** |
 
-Pre-registered tests (Mann–Whitney U, Holm-corrected, Cliff's δ), region coherence vs: `parallel-off` on examples passed (H1) and integration loss (H2), and `sequential` on wall time (H3): δ = ±1.00, p = 0.03 each. Exploratory: region coherence is faster than the integrator in every pairing (δ = −1.00, p = 0.008, uncorrected). A replication with `opencode-go/deepseek-v4.1-flash` is partly done and paused.
+Pre-registered tests (Mann–Whitney U, Holm-corrected, Cliff's δ), region coherence vs: `parallel-off` on examples passed (H1) and integration loss (H2), and `sequential` on wall time (H3): δ = ±1.00, p = 0.03 each. Exploratory: region coherence is faster than the integrator in every pairing (δ = −1.00, p = 0.008, uncorrected).
 
 **Efficient Seamlock vs the integrator** (pre-registered efficiency benchmark, seamlock 0.2.1 build 192af58, `--mode enforce --regions --trim-outputs` with the lean gate that is the default since 0.2.0; interleaved rounds, n = 3 each, cost at the provider's list price; [report](results/hy4-eff3/report.md)):
 
@@ -47,20 +47,6 @@ Efficient Seamlock was faster, used fewer coordination tokens and cost less in a
 | | Integrator | 2 | 6.8 min | 4.0M | $0.21 |
 
 On CommonMark that is about 35% faster, 21% fewer tokens and 13% cheaper than the integrator. Exploratory: n = 2 Seamlock runs per benchmark (0.2.4 was measured in a pilot after the fixes that made it), so read these as a sign, not a test.
-
-### 2. A private TypeScript dispatch app — 6 Parallel Agents, Zero-Config `--test-cmd`
-
-Six parallel agents build features of a private TypeScript 5 (`strict`) dispatch app (a real product; its code, tickets and tests are not published). Agents write their own `node:test` suites and Seamlock coordinates with only the project's test command, no per-ticket checks. A held-out evaluation scores strict `tsc` compilation plus **48 behavioral tests** (42 per ticket, 6 cross-ticket).
-
-Exploratory, n = 1 per condition (rescored after a fix to the evaluator's fixtures, see [PROTOCOL.md](PROTOCOL.md)):
-
-| Condition (`opencode-go/hy4-flash-free`) | Held-out spec (`/48`) | Synergy (`/6`) | Integration loss | Merge conflicts | Wall-clock time |
-|---|---|---|---|---|---|
-| `sequential` | 48 / 48 (100.0%) | 6 / 6 | 0 | 0 / 6 | 13.3 min (1.0×) |
-| `parallel-off` | 21 / 48 (43.8%) | 0 / 6 | 21 | 3 / 6 | 6.0 min |
-| `parallel-fileleases` | 14 / 48 (29.2%) | 0 / 6 | 25 | 4 / 6 | 7.7 min |
-| `parallel-integrator` | 48 / 48 (100.0%) | 6 / 6 | 0 | 0 / 6 (7th agent) | 11.7 min (1.13×) |
-| **`parallel-seamlock` (`--regions`)** | **48 / 48 (100.0%)** | **6 / 6** | **0** | **0 / 6** | **6.0 min (2.20×)** |
 
 ## Conditions
 
