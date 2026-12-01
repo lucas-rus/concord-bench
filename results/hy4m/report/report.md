@@ -8,7 +8,7 @@ Runs: 24 total, 23 valid, 1 invalid (quota or harness errors, not analysed).
 | parallel-off | 5 | 199.0 ± 30.1 [175.8, 222.0] | 301.8 ± 45.8 [264.0, 336.2] | 9.0 ± 1.4 [7.8, 10.0] | 13.7 ± 1.9 [12.2, 15.2] | 0.0 ± 0.0 [0.0, 0.0] |
 | parallel-integrator | 5 | 652.0 ± 0.0 [652.0, 652.0] | 0.0 ± 0.0 [0.0, 0.0] | 9.4 ± 1.1 [8.6, 10.4] | 34.2 ± 4.8 [30.0, 37.4] | 0.0 ± 0.0 [0.0, 0.0] |
 | parallel-regions | 5 | 652.0 ± 0.0 [652.0, 652.0] | 0.0 ± 0.0 [0.0, 0.0] | 0.0 ± 0.0 [0.0, 0.0] | 20.8 ± 1.9 [19.2, 22.3] | 0.0 ± 0.0 [0.0, 0.0] |
-| parallel-concord | 3 | 652.0 ± 0.0 [652.0, 652.0] | 0.0 ± 0.0 [0.0, 0.0] | 0.0 ± 0.0 [0.0, 0.0] | 27.1 ± 3.5 [23.2, 30.0] | 0.0 ± 0.0 [0.0, 0.0] |
+| parallel-seamlock | 3 | 652.0 ± 0.0 [652.0, 652.0] | 0.0 ± 0.0 [0.0, 0.0] | 0.0 ± 0.0 [0.0, 0.0] | 27.1 ± 3.5 [23.2, 30.0] | 0.0 ± 0.0 [0.0, 0.0] |
 
 Cells: mean ± SD [bootstrap 95% CI of the mean].
 
@@ -21,11 +21,11 @@ Cells: mean ± SD [bootstrap 95% CI of the mean].
 
 H4 (descriptive): parallel-regions reaches **100%** of sequential quality, **3.1×** faster.
 
-H4 (descriptive): parallel-concord reaches **100%** of sequential quality, **2.4×** faster.
+H4 (descriptive): parallel-seamlock reaches **100%** of sequential quality, **2.4×** faster.
 
 ## Pass rate per spec section (mean over valid runs)
 
-| section | examples | sequential | parallel-off | parallel-integrator | parallel-regions | parallel-concord |
+| section | examples | sequential | parallel-off | parallel-integrator | parallel-regions | parallel-seamlock |
 |---|---|---|---|---|---|---|
 | Tabs | 11 | 98% | 15% | 100% | 100% | 100% |
 | Backslash escapes | 13 | 100% | 29% | 100% | 100% | 100% |

@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import mannwhitneyu
 
-ORDER = ["sequential", "parallel-off", "parallel-integrator", "parallel-integrator-trim", "parallel-contracts", "parallel-regions", "parallel-regions-lean", "parallel-regions-efficient", "parallel-regions-efficient-plus", "parallel-regions-efficient-fresh", "parallel-peeronly", "parallel-concord"]
+ORDER = ["sequential", "parallel-off", "parallel-integrator", "parallel-integrator-trim", "parallel-contracts", "parallel-regions", "parallel-regions-lean", "parallel-regions-efficient", "parallel-regions-efficient-plus", "parallel-regions-efficient-fresh", "parallel-peeronly", "parallel-seamlock"]
 METRICS = [
     ("passed", "spec examples passed (of 652)"),
     ("integration_loss", "integration loss (examples)"),
@@ -111,8 +111,8 @@ def main() -> int:
 
     # Protocol Amendment 2 designates parallel-regions (contract + region
     # coherence) as the primary treatment when present; fall back to
-    # parallel-concord when analysing older peer-merge runs.
-    treatment = "parallel-regions" if "parallel-regions" in by else "parallel-concord"
+    # parallel-seamlock when analysing older peer-merge runs.
+    treatment = "parallel-regions" if "parallel-regions" in by else "parallel-seamlock"
     tests = [
         ("H1", "passed", treatment, "parallel-off", "more spec examples passed"),
         ("H2", "integration_loss", treatment, "parallel-off", "smaller integration loss"),
@@ -136,7 +136,7 @@ def main() -> int:
                 f"{cliffs_delta(xa, xb):+.2f} | {p:.4f} | {pa:.4f} |"
             )
         lines.append("")
-    for tr in ("parallel-regions", "parallel-concord"):
+    for tr in ("parallel-regions", "parallel-seamlock"):
         if tr in by and "sequential" in by:
             q = np.mean([r["passed"] for r in by[tr]]) / np.mean([r["passed"] for r in by["sequential"]])
             s = np.mean([r["wall_min"] for r in by["sequential"]]) / np.mean([r["wall_min"] for r in by[tr]])

@@ -1,8 +1,8 @@
 # Efficiency benchmark `hy4-eff3`
 
-Concord 192af58, `opencode-go/hy4-flash-free`, 12-agent CommonMark 0.31.2 (652 spec examples). Registered in [PROTOCOL.md](../../PROTOCOL.md) before any run; conditions interleaved in rounds 11–13, n = 3 valid runs each. Cost is at the provider's list price ($0.070 input, $0.003 cache read, $0.281 output per 1M tokens), computed by `bench/tokens.py` from the agents' own OpenCode streams.
+Seamlock 192af58, `opencode-go/hy4-flash-free`, 12-agent CommonMark 0.31.2 (652 spec examples). Registered in [PROTOCOL.md](../../PROTOCOL.md) before any run; conditions interleaved in rounds 11–13, n = 3 valid runs each. Cost is at the provider's list price ($0.070 input, $0.003 cache read, $0.281 output per 1M tokens), computed by `bench/tokens.py` from the agents' own OpenCode streams.
 
-- `parallel-regions-efficient`: `concord run --mode enforce --regions --trim-outputs` (lean gate, the 0.2 default).
+- `parallel-regions-efficient`: `seamlock run --mode enforce --regions --trim-outputs` (lean gate, the 0.2 default).
 - `parallel-integrator`: 12 uncoordinated agents, then a 13th agent that merges the branches and fixes regressions.
 
 ## Runs
@@ -34,9 +34,9 @@ With n = 3 per condition, p = 0.10 is the smallest two-sided p-value an exact Ma
 
 ## Reading
 
-- **Correctness:** both conditions passed 652/652 in every run with no integration loss. Efficient Concord had no merge conflicts; the integrator agent resolved 7–10 per run.
-- **Time:** efficient Concord was faster in all 9 pairings (20.6 against 35.5 min on average, −42%).
+- **Correctness:** both conditions passed 652/652 in every run with no integration loss. Efficient Seamlock had no merge conflicts; the integrator agent resolved 7–10 per run.
+- **Time:** efficient Seamlock was faster in all 9 pairings (20.6 against 35.5 min on average, −42%).
 - **Coordination tokens (primary):** lower in all 9 pairings (17.5M against 27.6M, −36%).
 - **Cost:** lower in all 9 pairings ($0.41 against $0.48, −14%), because the efficient runs send less uncached input.
-- **Total tokens:** no clear difference. The integrator's mean is raised by round 13 (85.6M); in rounds 11 and 12 it used 0.9–2.6M fewer tokens than efficient Concord. The agents' own first turns (work, 43.7 against 41.2M) do not differ clearly and are most of the total, so lowering total tokens further means making the agents' own work cheaper, not only the coordination.
+- **Total tokens:** no clear difference. The integrator's mean is raised by round 13 (85.6M); in rounds 11 and 12 it used 0.9–2.6M fewer tokens than efficient Seamlock. The agents' own first turns (work, 43.7 against 41.2M) do not differ clearly and are most of the total, so lowering total tokens further means making the agents' own work cheaper, not only the coordination.
 - **Against the main study's region coherence** (previous gate, 20.8 min, 82.9M tokens, $0.54 on average, n = 5, earlier build): about the same time with about 26% fewer tokens and 23% lower cost. Builds and dates differ, so this comparison is indicative only.

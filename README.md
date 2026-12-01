@@ -1,6 +1,6 @@
-# concord-bench
+# seamlock-bench
 
-A multi-language benchmark for **teams of AI coding agents building one project in parallel**, and the empirical evaluation harness for [Concord](https://github.com/lucas-rus/concord).
+A multi-language benchmark for **teams of AI coding agents building one project in parallel**, and the empirical evaluation harness for [Seamlock](https://github.com/lucas-rus/seamlock).
 
 ## Benchmark Suites
 
@@ -21,36 +21,36 @@ Main study (pre-registered in [PROTOCOL.md](PROTOCOL.md)): `opencode-go/hy4-flas
 | `sequential` (1 agent, ticket by ticket) | 5 | 651.2 ± 0.8 (650–652) | 0 | 0 | 65.1 ± 5.9 min (1.0×) |
 | `parallel-off` (12 agents, uncoordinated) | 5 | 199.0 ± 30.1 (161–236) | 301.8 ± 45.8 | 9.0 ± 1.4 | 13.7 ± 1.9 min |
 | `parallel-integrator` (12 agents + 13th integrator agent) | 5 | 652 in every run | 0 | 9.4 ± 1.1, resolved by the integrator | 34.2 ± 4.8 min (1.9×) |
-| Concord, peer merge (`parallel-concord`: `--mode enforce --peer-merge`) | 3 | 652 in every run | 0 | 0 | 27.1 ± 3.5 min (2.4×) |
-| **Concord, region coherence (`parallel-regions`: `--mode enforce --regions`)** | **5** | **652 in every run** | **0** | **0** | **20.8 ± 1.9 min (3.1×)** |
+| Seamlock, peer merge (`parallel-seamlock`: `--mode enforce --peer-merge`) | 3 | 652 in every run | 0 | 0 | 27.1 ± 3.5 min (2.4×) |
+| **Seamlock, region coherence (`parallel-regions`: `--mode enforce --regions`)** | **5** | **652 in every run** | **0** | **0** | **20.8 ± 1.9 min (3.1×)** |
 
 Pre-registered tests (Mann–Whitney U, Holm-corrected, Cliff's δ), region coherence vs: `parallel-off` on examples passed (H1) and integration loss (H2), and `sequential` on wall time (H3): δ = ±1.00, p = 0.03 each. Exploratory: region coherence is faster than the integrator in every pairing (δ = −1.00, p = 0.008, uncorrected). A replication with `opencode-go/deepseek-v4.1-flash` is partly done and paused.
 
-**Efficient Concord vs the integrator** (pre-registered efficiency benchmark, concord 0.2.1 build 192af58, `--mode enforce --regions --trim-outputs` with the lean gate that is the default since 0.2.0; interleaved rounds, n = 3 each, cost at the provider's list price; [report](results/hy4-eff3/report.md)):
+**Efficient Seamlock vs the integrator** (pre-registered efficiency benchmark, seamlock 0.2.1 build 192af58, `--mode enforce --regions --trim-outputs` with the lean gate that is the default since 0.2.0; interleaved rounds, n = 3 each, cost at the provider's list price; [report](results/hy4-eff3/report.md)):
 
 | Condition | Spec examples passed | Merge conflicts | Wall-clock time | Coordination tokens | Total tokens | Cost per run |
 |---|---|---|---|---|---|---|
 | `parallel-integrator` (12 agents + 13th integrator agent) | 652 in every run | 8.7 ± 1.5, resolved by the integrator | 35.5 ± 9.5 min | 27.6 ± 7.4M | 68.8 ± 14.6M | $0.48 ± 0.07 |
-| **Concord, efficient (`--regions --trim-outputs`)** | **652 in every run** | **0** | **20.6 ± 6.3 min** | **17.5 ± 2.5M** | **61.2 ± 1.7M** | **$0.41 ± 0.01** |
+| **Seamlock, efficient (`--regions --trim-outputs`)** | **652 in every run** | **0** | **20.6 ± 6.3 min** | **17.5 ± 2.5M** | **61.2 ± 1.7M** | **$0.41 ± 0.01** |
 
-Efficient Concord was faster, used fewer coordination tokens and cost less in all nine pairings (Cliff's δ = −1.00, p = 0.10, the smallest possible with n = 3); total tokens do not differ clearly (δ = +0.11). Against the main study's region coherence (previous gate), it runs in about the same time with about 26% fewer tokens and 23% lower cost.
+Efficient Seamlock was faster, used fewer coordination tokens and cost less in all nine pairings (Cliff's δ = −1.00, p = 0.10, the smallest possible with n = 3); total tokens do not differ clearly (δ = +0.11). Against the main study's region coherence (previous gate), it runs in about the same time with about 26% fewer tokens and 23% lower cost.
 
-**With a second model: DeepSeek V4.1 Flash** (`opencode-go/deepseek-v4.1-flash`; efficient Concord 0.2.4 against `parallel-integrator`; means per run, cost at the provider's list price; [protocol](PROTOCOL.md)). Correctness was the same as the integrator's on every benchmark (CommonMark 652/652 and the private TypeScript dispatch app 48/48 in every run; on the real product sprint every miss was in an agent's own ticket code, under both conditions), and Concord had no merge conflicts where the integrator resolved 1–10 per run:
+**With a second model: DeepSeek V4.1 Flash** (`opencode-go/deepseek-v4.1-flash`; efficient Seamlock 0.2.4 against `parallel-integrator`; means per run, cost at the provider's list price; [protocol](PROTOCOL.md)). Correctness was the same as the integrator's on every benchmark (CommonMark 652/652 and the private TypeScript dispatch app 48/48 in every run; on the real product sprint every miss was in an agent's own ticket code, under both conditions), and Seamlock had no merge conflicts where the integrator resolved 1–10 per run:
 
 | Benchmark | Condition | n | Time | Tokens | Cost |
 |---|---|---|---|---|---|
-| 12-agent CommonMark | **Concord 0.2.4** | 2 | **20.6 min** | **34.6M** | **$1.00** |
+| 12-agent CommonMark | **Seamlock 0.2.4** | 2 | **20.6 min** | **34.6M** | **$1.00** |
 | | Integrator | 4 | 31.7 min | 43.8M | $1.15 |
-| Real product sprint (5 agents, a week of a private Next.js/Postgres app) | **Concord 0.2.4** | 2 | **16.7 min** | **31.5M** | **$0.69** |
+| Real product sprint (5 agents, a week of a private Next.js/Postgres app) | **Seamlock 0.2.4** | 2 | **16.7 min** | **31.5M** | **$0.69** |
 | | Integrator | 3 | 19.1 min | 33.6M | $0.76 |
-| 6-agent private TypeScript dispatch app | **Concord 0.2.2** | 2 | **3.7 min** | **2.1M** | **$0.16** |
+| 6-agent private TypeScript dispatch app | **Seamlock 0.2.2** | 2 | **3.7 min** | **2.1M** | **$0.16** |
 | | Integrator | 2 | 6.8 min | 4.0M | $0.21 |
 
-On CommonMark that is about 35% faster, 21% fewer tokens and 13% cheaper than the integrator. Exploratory: n = 2 Concord runs per benchmark (0.2.4 was measured in a pilot after the fixes that made it), so read these as a sign, not a test.
+On CommonMark that is about 35% faster, 21% fewer tokens and 13% cheaper than the integrator. Exploratory: n = 2 Seamlock runs per benchmark (0.2.4 was measured in a pilot after the fixes that made it), so read these as a sign, not a test.
 
 ### 2. A private TypeScript dispatch app — 6 Parallel Agents, Zero-Config `--test-cmd`
 
-Six parallel agents build features of a private TypeScript 5 (`strict`) dispatch app (a real product; its code, tickets and tests are not published). Agents write their own `node:test` suites and Concord coordinates with only the project's test command, no per-ticket checks. A held-out evaluation scores strict `tsc` compilation plus **48 behavioral tests** (42 per ticket, 6 cross-ticket).
+Six parallel agents build features of a private TypeScript 5 (`strict`) dispatch app (a real product; its code, tickets and tests are not published). Agents write their own `node:test` suites and Seamlock coordinates with only the project's test command, no per-ticket checks. A held-out evaluation scores strict `tsc` compilation plus **48 behavioral tests** (42 per ticket, 6 cross-ticket).
 
 Exploratory, n = 1 per condition (rescored after a fix to the evaluator's fixtures, see [PROTOCOL.md](PROTOCOL.md)):
 
@@ -60,7 +60,7 @@ Exploratory, n = 1 per condition (rescored after a fix to the evaluator's fixtur
 | `parallel-off` | 21 / 48 (43.8%) | 0 / 6 | 21 | 3 / 6 | 6.0 min |
 | `parallel-fileleases` | 14 / 48 (29.2%) | 0 / 6 | 25 | 4 / 6 | 7.7 min |
 | `parallel-integrator` | 48 / 48 (100.0%) | 6 / 6 | 0 | 0 / 6 (7th agent) | 11.7 min (1.13×) |
-| **`parallel-concord` (`--regions`)** | **48 / 48 (100.0%)** | **6 / 6** | **0** | **0 / 6** | **6.0 min (2.20×)** |
+| **`parallel-seamlock` (`--regions`)** | **48 / 48 (100.0%)** | **6 / 6** | **0** | **0 / 6** | **6.0 min (2.20×)** |
 
 ## Conditions
 
@@ -71,16 +71,16 @@ Exploratory, n = 1 per condition (rescored after a fix to the evaluator's fixtur
 | `parallel-fileleases` | Exclusive whole-file locks (`--mode enforce --file-leases --no-contracts`) |
 | `parallel-overlaps` | Advisory textual overlap warnings (`--mode enforce --overlap-warnings --no-contracts --no-gate`) |
 | `parallel-integrator` | Like `parallel-off`, followed by an extra AI Integrator agent resolving conflicts & fixing regressions |
-| `parallel-concord` | Concord contract notices + finish gate + peer merge (`--mode enforce --peer-merge`) |
-| `parallel-regions` | Concord contract coherence + live region coherence + AST-verified insertion union (`--mode enforce --regions`) |
-| `parallel-contracts`, `parallel-peeronly`, `parallel-allcontracts` | Controlled ablations of Concord's mechanisms |
+| `parallel-seamlock` | Seamlock contract notices + finish gate + peer merge (`--mode enforce --peer-merge`) |
+| `parallel-regions` | Seamlock contract coherence + live region coherence + AST-verified insertion union (`--mode enforce --regions`) |
+| `parallel-contracts`, `parallel-peeronly`, `parallel-allcontracts` | Controlled ablations of Seamlock's mechanisms |
 
 **Metrics:** spec tests passed, strict compilation status, **integration loss** (tests passing on an agent's branch alone that fail after integration), cross-ticket synergy, merge conflicts, wall-clock speedup, token cost, and SASE Merge-Readiness Pack (`mrp.json`) readiness. Hypotheses and protocol are pre-registered in [PROTOCOL.md](PROTOCOL.md).
 
 ## Running
 
 ```bash
-# Install Concord: https://github.com/lucas-rus/concord
+# Install Seamlock: https://github.com/lucas-rus/seamlock
 
 # 1. Python CommonMark 0.31.2 benchmark (12 agents, 652 spec examples)
 python3 -m venv .venv && .venv/bin/pip install pytest numpy scipy matplotlib

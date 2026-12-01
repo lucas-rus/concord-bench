@@ -8,20 +8,20 @@ Conditions:
   parallel-off        all tickets at once, isolated worktrees, no coordination
   parallel-integrator all tickets at once without coordination, then one extra
                       agent merges the branches that conflicted and resolves
-                      the conflicts (the realistic no-Concord workflow)
-  parallel-concord    all tickets at once, coordinated by Concord
+                      the conflicts (the realistic no-Seamlock workflow)
+  parallel-seamlock    all tickets at once, coordinated by Seamlock
                       (contract notices + finish gate + peer merge)
-  parallel-contracts  ablation: Concord's contract layer only
-  parallel-regions    Concord's contract layer plus region coherence (overlaps
+  parallel-contracts  ablation: Seamlock's contract layer only
+  parallel-regions    Seamlock's contract layer plus region coherence (overlaps
                       detected after every edit and moved or handed off; no
                       peer merge, no conflict markers)
-  parallel-peeronly   ablation: Concord's peer merge only
+  parallel-peeronly   ablation: Seamlock's peer merge only
 
 Each run appends one JSON line to OUT/results.jsonl (see PROTOCOL.md for the
 metrics) and keeps the run's repository under OUT/<run-name>/repo.
 
 Usage:
-    python3 bench/run.py --condition parallel-concord --agent-cli opencode \
+    python3 bench/run.py --condition parallel-seamlock --agent-cli opencode \
         --model opencode/big-pickle --runs 1 --python VENV/bin/python --out results/raw
 """
 
@@ -42,12 +42,12 @@ PROJECT = ROOT / "projects" / "commonmark"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evaluate import evaluate  # noqa: E402
 
-GIT_ID = ["-c", "user.name=concord-bench", "-c", "user.email=concord-bench@localhost"]
+GIT_ID = ["-c", "user.name=seamlock-bench", "-c", "user.email=seamlock-bench@localhost"]
 CONDITIONS = {
     "sequential": ["--mode", "off"],
     "parallel-off": ["--mode", "off"],
     "parallel-integrator": ["--mode", "off"],
-    "parallel-concord": ["--mode", "enforce", "--peer-merge"],
+    "parallel-seamlock": ["--mode", "enforce", "--peer-merge"],
     "parallel-contracts": ["--mode", "enforce"],
     "parallel-regions": ["--mode", "enforce", "--regions"],
     "parallel-regions-lean": ["--mode", "enforce", "--regions", "--lean"],
@@ -129,30 +129,30 @@ def evaluate_rev(repo: Path, rev: str, python: str, sections: set[str] | None, s
 _HELP: dict[str, str] = {}
 
 
-def supports(concord: str, flag: str) -> bool:
-    """Whether this Concord binary's `run` knows `flag` (older frozen builds may not)."""
-    if concord not in _HELP:
-        r = subprocess.run([concord, "run", "--help"], capture_output=True, text=True)
-        _HELP[concord] = r.stdout + r.stderr
-    return flag in _HELP[concord]
+def supports(seamlock: str, flag: str) -> bool:
+    """Whether this Seamlock binary's `run` knows `flag` (older frozen builds may not)."""
+    if seamlock not in _HELP:
+        r = subprocess.run([seamlock, "run", "--help"], capture_output=True, text=True)
+        _HELP[seamlock] = r.stdout + r.stderr
+    return flag in _HELP[seamlock]
 
 
-def explicit_gate(concord: str, flags: list[str]) -> list[str]:
-    """Since Concord 0.2.0 the lean gate is the default in enforce mode; the
+def explicit_gate(seamlock: str, flags: list[str]) -> list[str]:
+    """Since Seamlock 0.2.0 the lean gate is the default in enforce mode; the
     non-lean conditions pass --no-lean so they keep measuring the same gate."""
-    if "enforce" in flags and "--lean" not in flags and supports(concord, "--no-lean"):
+    if "enforce" in flags and "--lean" not in flags and supports(seamlock, "--no-lean"):
         return [*flags, "--no-lean"]
     return flags
 
 
-def concord_run(args, repo: Path, base: str, tasks: list[dict], flags: list[str], out: Path, tester: Path,
+def seamlock_run(args, repo: Path, base: str, tasks: list[dict], flags: list[str], out: Path, tester: Path,
                 extra_allow: list[str] | None = None) -> dict:
     tasks_file = out / "tasks.json"
     out.mkdir(parents=True, exist_ok=True)
     tasks_file.write_text(json.dumps(tasks, indent=2))
-    flags = explicit_gate(str(args.concord), flags)
+    flags = explicit_gate(str(args.seamlock), flags)
     cmd = [
-        args.concord, "run", "--repo", str(repo), "--base", base, "--tasks", str(tasks_file),
+        args.seamlock, "run", "--repo", str(repo), "--base", base, "--tasks", str(tasks_file),
         *flags, "--agent-cli", args.agent_cli, "--model", args.model, "--budget-usd", args.budget_usd,
         "--test-cmd", "true", "--allow", f"Bash({tester} *)", "--allow", f"Bash({tester})",
         "--out", str(out), "--max-wait-secs", "300",
@@ -164,10 +164,10 @@ def concord_run(args, repo: Path, base: str, tasks: list[dict], flags: list[str]
         # Registers OpenRouter models newer than OpenCode's built-in list.
         env["OPENCODE_CONFIG"] = str(Path(__file__).resolve().parent / "opencode-openrouter.json")
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
-    (out / "concord.log").write_text(r.stdout + r.stderr)
+    (out / "seamlock.log").write_text(r.stdout + r.stderr)
     reports = sorted(out.glob("*/report.json"))
     if r.returncode != 0 or not reports:
-        raise RuntimeError(f"concord run failed: {r.stderr.strip()[-800:]}")
+        raise RuntimeError(f"seamlock run failed: {r.stderr.strip()[-800:]}")
     rep = json.loads(reports[-1].read_text())
     rep["_dir"] = str(reports[-1].parent)
     return rep
@@ -217,7 +217,7 @@ def quota_errors(run_dir: Path) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--condition", required=True, choices=sorted(CONDITIONS))
-    ap.add_argument("--concord", default="concord")
+    ap.add_argument("--seamlock", default="seamlock")
     ap.add_argument("--agent-cli", choices=["claude", "opencode"], default="opencode")
     ap.add_argument("--model", default="opencode/big-pickle")
     ap.add_argument("--budget-usd", default="1.50", help="per agent (Claude Code only)")
@@ -249,8 +249,8 @@ def main() -> int:
         shutil.copytree(PROJECT / "scaffold", repo, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
         git(["init", "-q", "-b", "main"], repo)
         git(["add", "-A"], repo)
-        git(["config", "user.name", "concord-bench"], repo)
-        git(["config", "user.email", "concord-bench@localhost"], repo)
+        git(["config", "user.name", "seamlock-bench"], repo)
+        git(["config", "user.email", "seamlock-bench@localhost"], repo)
         git(["commit", "-q", "-m", "scaffold"], repo)
         base = git(["rev-parse", "HEAD"], repo)
         print(f"[{name}] start", file=sys.stderr, flush=True)
@@ -263,10 +263,10 @@ def main() -> int:
             if args.condition == "sequential":
                 head = base
                 for t in tickets:
-                    rep = concord_run(args, repo, head, [ticket_task(t, tester)],
+                    rep = seamlock_run(args, repo, head, [ticket_task(t, tester)],
                                       flags, work / "runs" / t["name"], tester)
                     reports.append(rep)
-                    head = git(["rev-parse", f"concord/{rep['run_id']}/integration"], repo)
+                    head = git(["rev-parse", f"seamlock/{rep['run_id']}/integration"], repo)
                     t0 = time.time()
                     alone[t["name"]] = evaluate_rev(repo, head, args.python, set(t["sections"]), work / "eval")
                     eval_seconds += time.time() - t0
@@ -275,21 +275,21 @@ def main() -> int:
                 final = head
             else:
                 tasks = [ticket_task(t, tester) for t in tickets]
-                rep = concord_run(args, repo, base, tasks, flags, work / "runs" / "team", tester)
+                rep = seamlock_run(args, repo, base, tasks, flags, work / "runs" / "team", tester)
                 reports.append(rep)
-                final = git(["rev-parse", f"concord/{rep['run_id']}/integration"], repo)
+                final = git(["rev-parse", f"seamlock/{rep['run_id']}/integration"], repo)
                 team_run = rep["run_id"]
                 if args.condition.startswith("parallel-integrator") and rep["integration"]["conflicts"]:
-                    branches = [f"concord/{team_run}/{n}" for n in rep["integration"]["conflicts"]]
+                    branches = [f"seamlock/{team_run}/{n}" for n in rep["integration"]["conflicts"]]
                     print(f"[{name}] integrator: {len(branches)} branches", file=sys.stderr, flush=True)
-                    irep = concord_run(args, repo, final, [{"name": "integrator", "prompt": integrator_prompt(branches, tester)}],
+                    irep = seamlock_run(args, repo, final, [{"name": "integrator", "prompt": integrator_prompt(branches, tester)}],
                                        flags, work / "runs" / "integrator", tester, extra_allow=["Bash(git *)"])
                     reports.append(irep)
-                    final = git(["rev-parse", f"concord/{irep['run_id']}/integration"], repo)
+                    final = git(["rev-parse", f"seamlock/{irep['run_id']}/integration"], repo)
                     unmerged = [b for b in branches
                                 if subprocess.run(["git", "merge-base", "--is-ancestor", b, final], cwd=repo).returncode != 0]
                 for t in tickets:
-                    branch = f"concord/{team_run}/{t['name']}"
+                    branch = f"seamlock/{team_run}/{t['name']}"
                     t0 = time.time()
                     alone[t["name"]] = evaluate_rev(repo, branch, args.python, set(t["sections"]), work / "eval")
                     eval_seconds += time.time() - t0
