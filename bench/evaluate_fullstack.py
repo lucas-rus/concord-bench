@@ -35,8 +35,7 @@ def find_tsc(repo: Path) -> str | None:
     for cand in [
         repo / "frontend" / "node_modules" / ".bin" / "tsc",
         repo / "node_modules" / ".bin" / "tsc",
-        Path.home() / "bsc" / "node_modules" / ".bin" / "tsc",
-        Path("/Users/a/BSc/eval-cache/private/node-cache/node_modules/.bin/tsc"),
+        ROOT / "node_modules" / ".bin" / "tsc",
     ]:
         if cand.is_file() and os.access(cand, os.X_OK):
             return str(cand)
