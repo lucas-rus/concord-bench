@@ -20,14 +20,16 @@ Six agents build an issue-tracker web application across SQLite (`db/schema.sql`
 
 ---
 
-## Current Results (`v0.3.1`, DeepSeek V4.1 Flash)
+## Current Results (`v0.3.2`, DeepSeek V4.1 Flash + Pre-Registered Baselines)
 
-All runs use `opencode-go/deepseek-v4.1-flash`, Seamlock default (`--mode enforce --regions --trim-outputs`) against `parallel-integrator`, and list-price API cost ([protocol](PROTOCOL.md)). Across every suite, Seamlock had **0 merge conflicts** where the integrator had to resolve 1–10 conflicts per run:
+On 12-agent CommonMark, **uncoordinated parallel agents (`parallel-off`) collapse to 199/652** (~9 merge conflicts, ~302 integration-loss regressions), and a **single sequential agent takes 65.1 min** (`3.1×` slower than Seamlock). The primary head-to-head comparison below is against the strongest baseline, **`parallel-integrator`** (all DeepSeek runs use `opencode-go/deepseek-v4.1-flash`, default `--mode enforce --regions --trim-outputs`, list-price API cost; [protocol](PROTOCOL.md)):
 
 | Benchmark Suite | Condition | Tests Passed | Conflicts | Wall Time | Total Tokens | List Cost |
 |---|---|---:|---:|---:|---:|---:|
-| **12-agent Python CommonMark** (652 official spec examples) | **Seamlock v0.3.1** | **652/652** | **0** | **20.0 min** | **34.0M** | **$0.99** |
+| **12-agent Python CommonMark** (652 official spec examples) | **Seamlock v0.3.2** | **652/652** | **0** | **20.0 min** | **34.0M** | **$0.99** |
 | | `parallel-integrator` (n=4) | 652/652 | ~9 resolved | 31.7 min | 43.8M | $1.15 |
+| | `sequential` (1 agent, `hy4` n=5) | 651.2/652 | 0 | 65.1 min *(3.1× slower)* | 34.0M | — |
+| | `parallel-off` (uncoordinated, `hy4` n=5) | 199/652 *(broken)* | ~9 unresolved | 13.7 min | 48.0M | — |
 | **6-agent Polyglot Full-Stack** (`projects/fullstack`, 30 live E2E) | **Seamlock v0.3.1** (n=2) | **30/30** | **0** | **8.8 min** | **7.7M** | $0.40 |
 | | `parallel-integrator` (n=3) | 30/30 | 5–6 resolved | 13.8 min | 8.2M | **$0.33** |
 | **5-agent Product Sprint** (private Next.js/Postgres app) | **Seamlock** (n=2) | Matched | **0** | **16.7 min** | **31.5M** | **$0.69** |
