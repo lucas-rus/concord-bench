@@ -20,17 +20,17 @@ Six agents build an issue-tracker web application across SQLite (`db/schema.sql`
 
 ---
 
-## Current Results (`v0.3.2`, DeepSeek V4.1 Flash + Pre-Registered Baselines)
+## Latest Results (DeepSeek V4.1 Flash + Pre-Registered Baselines)
 
-On 12-agent CommonMark, **uncoordinated parallel agents (`parallel-off`) collapse to 199/652** (~9 merge conflicts, ~302 integration-loss regressions), and a **single sequential agent takes 65.1 min** (`3.1×` slower than Seamlock). The primary head-to-head comparison below is against the strongest baseline, **`parallel-integrator`** (all DeepSeek runs use `opencode-go/deepseek-v4.1-flash`, default `--mode enforce --regions --trim-outputs`, list-price API cost; [protocol](PROTOCOL.md)):
+On 12-agent CommonMark, **uncoordinated parallel agents (`parallel-off`) collapse to 199/652** (~9 merge conflicts, ~302 integration-loss regressions), and a **single sequential agent takes 65.1 min** (`3.1×` slower than Seamlock). The primary head-to-head comparison below is against the strongest baseline, **`parallel-integrator`** (all DeepSeek runs use `opencode-go/deepseek-v4.1-flash`, default `--mode enforce --regions --trim-outputs`, list-price API cost; [protocol](PROTOCOL.md)). The coordination engine has been unchanged since `v0.3.1` (`v0.3.2–v0.3.4` added multi-registry packaging, Windows support, and 8-client auto-setup):
 
 | Benchmark Suite | Condition | Tests Passed | Conflicts | Wall Time | Total Tokens | List Cost |
 |---|---|---:|---:|---:|---:|---:|
-| **12-agent Python CommonMark** (652 official spec examples) | **Seamlock v0.3.2** | **652/652** | **0** | **20.0 min** | **34.0M** | **$0.99** |
+| **12-agent Python CommonMark** (652 official spec examples) | **Seamlock** | **652/652** | **0** | **20.0 min** | **34.0M** | **$0.99** |
 | | `parallel-integrator` (n=4) | 652/652 | ~9 resolved | 31.7 min | 43.8M | $1.15 |
 | | `sequential` (1 agent, `hy4` n=5) | 651.2/652 | 0 | 65.1 min *(3.1× slower)* | 34.0M | — |
 | | `parallel-off` (uncoordinated, `hy4` n=5) | 199/652 *(broken)* | ~9 unresolved | 13.7 min | 48.0M | — |
-| **6-agent Polyglot Full-Stack** (`projects/fullstack`, 30 live E2E) | **Seamlock v0.3.1** (n=2) | **30/30** | **0** | **8.8 min** | **7.7M** | $0.40 |
+| **6-agent Polyglot Full-Stack** (`projects/fullstack`, 30 live E2E) | **Seamlock** (n=2) | **30/30** | **0** | **8.8 min** | **7.7M** | $0.40 |
 | | `parallel-integrator` (n=3) | 30/30 | 5–6 resolved | 13.8 min | 8.2M | **$0.33** |
 | **5-agent Product Sprint** (private Next.js/Postgres app) | **Seamlock** (n=2) | Matched | **0** | **16.7 min** | **31.5M** | **$0.69** |
 | | `parallel-integrator` (n=3) | Matched | 1–3 resolved | 19.1 min | 33.6M | $0.76 |
@@ -42,14 +42,15 @@ On 12-agent CommonMark, **uncoordinated parallel agents (`parallel-off`) collaps
 ## Release & Study History
 
 <details>
-<summary><strong>Version-by-version progression (v0.1 → v0.3.1)</strong></summary>
+<summary><strong>Version-by-version progression (v0.1 → v0.3.4)</strong></summary>
 
 | Release | Key Changes | CommonMark (12 agents) | Polyglot Full-Stack (6 agents) |
 |---|---|---|---|
 | **v0.1.x** | Initial contract coherence, peer merge, region coherence. | `652/652`, `0` conflicts, `20.8 min` (`hy4-flash-free`, n=5, pre-lean gate) | — |
 | **v0.2.0 – v0.2.4** | Lean finish gate default, `--trim-outputs` (8,000-char head/tail), finish-order integration, silent waits, base-failure filtering. | `652/652`, `0` conflicts, `20.6 min`, `61.2M` tok, `$0.41` (`hy4`, n=3) · `20.6 min`, `34.6M` tok, `$1.00` (DeepSeek) | — |
 | **v0.3.0** | Renamed from Concord to Seamlock; added `projects/fullstack` suite. | `652/652`, `0` conflicts, `22.3 min`, `39.8M` tok, `$1.09` (DeepSeek) | `30/30`, `0` conflicts, `13.3 min`, `11.1M` tok, `$0.44` (n=3; [report](results/ds-fullstack-030/report.md)) |
-| **v0.3.1** *(current)* | OpenCode 2.x `shell`/`execute` hook fix, worktree/log-snooping guard, compact region notices, `silent_wait` livelock fix. | `652/652`, `0` conflicts, **`20.0 min`**, **`34.0M` tok**, **`$0.99`** (DeepSeek) | `30/30`, `0` conflicts, **`8.8 min`**, **`7.7M` tok**, **`$0.40`** (n=2) |
+| **v0.3.1** | OpenCode 2.x `shell`/`execute` hook fix, worktree/log-snooping guard, compact region notices, `silent_wait` livelock fix. | `652/652`, `0` conflicts, **`20.0 min`**, **`34.0M` tok**, **`$0.99`** (DeepSeek) | `30/30`, `0` conflicts, **`8.8 min`**, **`7.7M` tok**, **`$0.40`** (n=2) |
+| **v0.3.2 – v0.3.4** *(current)* | Multi-registry publishing (npm, PyPI, crates.io, Homebrew, MCP Registry), native Windows support, and 8-client `seamlock setup`. | Same coordination engine as `v0.3.1` | Same coordination engine as `v0.3.1` |
 
 </details>
 
