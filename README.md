@@ -26,9 +26,12 @@ On 12-agent CommonMark, **uncoordinated parallel agents (`parallel-off`) collaps
 
 | Benchmark Suite | Condition | Tests Passed | Conflicts | Wall Time | Total Tokens | List Cost |
 |---|---|---:|---:|---:|---:|---:|
-| **12-agent Python CommonMark** (652 official spec examples) | **Seamlock** | **652/652** | **0** | **20.0 min** | **34.0M** | **$0.99** |
-| | `parallel-integrator` (n=4) | 652/652 | ~9 resolved | 31.7 min | 43.8M | $1.15 |
-| | `sequential` (1 agent, `hy4` n=5) | 651.2/652 | 0 | 65.1 min *(3.1× slower)* | 34.0M | — |
+| **12-agent Python CommonMark** (652 official spec examples) | **Seamlock** (`hy4-flash`, n=3; [report](results/hy4-ablations/report.md)) | **652/652** | **0** | **16.3 min** | 55.3M | **$0.41** |
+| | **Seamlock** (`deepseek-v4.1-flash`) | **652/652** | **0** | **20.0 min** | **34.0M** | **$0.99** |
+| | `parallel-integrator` (`deepseek-v4.1-flash`, n=4) | 652/652 | ~9 resolved | 31.7 min | 43.8M | $1.15 |
+| | `parallel-fileleases` (whole-file locks, `hy4`, n=3) | 309.7/652 *(broken)* | 6.3 unresolved | 12.8 min | 41.4M | $0.36 |
+| | `parallel-overlaps` (passive warnings, `hy4`, n=3) | 246.3/652 *(broken)* | 6.3 unresolved | 10.2 min | 35.0M | $0.32 |
+| | `sequential` (1 agent, `hy4` n=5) | 651.2/652 | 0 | 65.1 min *(4.0× slower)* | 34.0M | — |
 | | `parallel-off` (uncoordinated, `hy4` n=5) | 199/652 *(broken)* | ~9 unresolved | 13.7 min | 48.0M | — |
 | **6-agent Polyglot Full-Stack** (`projects/fullstack`, 30 live E2E) | **Seamlock** (n=2) | **30/30** | **0** | **8.8 min** | **7.7M** | $0.40 |
 | | `parallel-integrator` (n=3) | 30/30 | 5–6 resolved | 13.8 min | 8.2M | **$0.33** |
@@ -36,6 +39,22 @@ On 12-agent CommonMark, **uncoordinated parallel agents (`parallel-off`) collaps
 | | `parallel-integrator` (n=3) | Matched | 1–3 resolved | 19.1 min | 33.6M | $0.76 |
 | **6-agent TypeScript Dispatch App** (private, 48 tests) | **Seamlock** (n=2) | **48/48** | **0** | **3.7 min** | **2.1M** | **$0.16** |
 | | `parallel-integrator` (n=2) | 48/48 | 2–3 resolved | 6.8 min | 4.0M | $0.21 |
+
+### Controlled Ablation & Baseline Study (21 Valid Runs, `opencode-go/hy4-flash`, n = 3 each)
+
+To test whether each layer of Seamlock is necessary—and how it compares against whole-file locking (`fileleases`) and passive textual overlap warnings (`overlaps`)—we ran all 7 conditions interleaved across rounds 11–13 ([full report](results/hy4-ablations/report.md), [telemetry](results/hy4-ablations/telemetry.md)):
+
+| Condition | What It Tests | Spec Passed | Integration Loss | Conflicts | Wall Time | Notices | Gate Blocks | Total Tokens | List Cost | Serialisation (RQ3) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`parallel-regions`** | **Full Seamlock** (contracts + regions + gate + notices) | **652.0/652** | **0.0** | **0.0** | **16.3 min** | 45.0 | 4.3 | **55.3M** | **$0.41** | **6.8%** |
+| `parallel-allcontracts` | No contract vs. body split (A1) | 652.0/652 | 0.0 | 0.0 | 23.5 min | 329.7 | 19.3 | 64.0M | $0.45 | 25.1% |
+| `parallel-no-notices` | Finish gate only, no live notices (A2) | 605.7/652 | 31.3 | 0.7 | 25.8 min | 0.0 | 23.0 | 71.3M | $0.48 | 22.9% |
+| `parallel-no-gate` | Live notices only, no finish gate (A4) | 503.7/652 | 55.7 | 1.7 | 10.7 min | 32.7 | 0.0 | 34.6M | $0.31 | 0.0% |
+| `parallel-contracts` | Contracts only, no region coherence (A3) | 367.7/652 | 125.0 | 4.7 | 10.4 min | 13.3 | 0.0 | 33.6M | $0.30 | 0.0% |
+| `parallel-fileleases` | Whole-file exclusive locks (B3) | 309.7/652 | 168.7 | 6.3 | 12.8 min | 42.3 | 1.3 | 41.4M | $0.36 | 15.9% |
+| `parallel-overlaps` | Passive textual overlap warnings (B4) | 246.3/652 | 213.7 | 6.3 | 10.2 min | 68.7 | 0.0 | 35.0M | $0.32 | 0.0% |
+
+Full Seamlock achieves **98.9% notice precision** (`186/188`, 95% Wilson CI `[96.2–99.7%]`), `0.100s` detection latency, and `55.7` automatic verified region unions per run. Removing any single mechanism either degrades correctness (`no-gate`, `contracts`, `no-notices`) or multiplies serialisation and wall time (`allcontracts`: +44% time, 3.7× serialisation; `no-notices`: +58% time, +16M tokens). Both industry baselines fail badly (`fileleases`: 309.7/652 with 2.3× higher serialisation; `overlaps`: 246.3/652).
 
 ---
 
