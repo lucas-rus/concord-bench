@@ -18,13 +18,35 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import defaultdict
+import sys
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
 from scipy.stats import mannwhitneyu
 
-ORDER = ["sequential", "parallel-off", "parallel-integrator", "parallel-integrator-trim", "parallel-contracts", "parallel-regions", "parallel-regions-lean", "parallel-regions-efficient", "parallel-regions-efficient-plus", "parallel-regions-efficient-fresh", "parallel-peeronly", "parallel-seamlock"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from telemetry import classify_swebench_6class, summarize_bench_dir, wilson_ci  # noqa: E402
+
+ORDER = [
+    "sequential",
+    "parallel-off",
+    "parallel-fileleases",
+    "parallel-overlaps",
+    "parallel-integrator",
+    "parallel-integrator-trim",
+    "parallel-contracts",
+    "parallel-regions",
+    "parallel-regions-lean",
+    "parallel-regions-efficient",
+    "parallel-regions-efficient-plus",
+    "parallel-regions-efficient-fresh",
+    "parallel-allcontracts",
+    "parallel-no-notices",
+    "parallel-no-gate",
+    "parallel-peeronly",
+    "parallel-seamlock",
+]
 METRICS = [
     ("passed", "spec examples passed (of 652)"),
     ("integration_loss", "integration loss (examples)"),
@@ -82,6 +104,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("results", nargs="+", type=Path)
     ap.add_argument("--model")
+    ap.add_argument("--runs-dir", type=Path, help="Optional root containing run events.jsonl for RQ3/RQ4 telemetry")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -158,6 +181,58 @@ def main() -> int:
         row = [np.mean([r["sections"].get(s, 0) for r in by[c]]) / totals[s] for c in conds]
         matrix.append(row)
         lines.append(f"| {s} | {totals[s]} | " + " | ".join(f"{100 * v:.0f}%" for v in row) + " |")
+
+    # SWE-bench 6-class per-ticket outcome taxonomy (Jimenez et al. ICLR 2024 App. C.5).
+    classes = ["Resolved", "Breaking Resolved", "Partially Resolved", "Work in Progress", "No-Op", "Regression"]
+    lines.append("")
+    lines.append("## Per-ticket outcome taxonomy (SWE-bench 6-class)")
+    lines.append("")
+    lines.append("| condition | ticket-runs | " + " | ".join(classes) + " | Resolved 95% Wilson CI |")
+    lines.append("|---|---|" + "---|" * (len(classes) + 1))
+    for c in conds:
+        cc: Counter[str] = Counter()
+        total_tr = 0
+        for r in by[c]:
+            for _tname, tv in r.get("per_ticket", {}).items():
+                cls = classify_swebench_6class(
+                    int(tv.get("alone", 0)),
+                    int(tv.get("together", 0)),
+                    int(tv.get("total", 0)),
+                    int(tv.get("base", 0)),
+                )
+                cc[cls] += 1
+                total_tr += 1
+        if total_tr:
+            lo, hi = wilson_ci(cc["Resolved"], total_tr)
+            cells = [f"{cc[k]} ({100 * cc[k] / total_tr:.0f}%)" for k in classes]
+            lines.append(f"| {c} | {total_tr} | " + " | ".join(cells) + f" | [{100 * lo:.1f}–{100 * hi:.1f}%] |")
+
+    # Optional RQ3 (serialisation ratio) & RQ4 (notice precision & latency) from events.jsonl logs.
+    if args.runs_dir and args.runs_dir.exists():
+        telem = summarize_bench_dir(args.runs_dir)
+        if telem:
+            lines.append("")
+            lines.append("## RQ3 & RQ4 Coordination Telemetry (from `events.jsonl`)")
+            lines.append("")
+            lines.append(
+                "| condition | logs | RQ3 serialisation ratio | blocked time (s) | "
+                "RQ4 notice precision (95% Wilson CI) | region unions | detect lat (s) | deliver lat (s) |"
+            )
+            lines.append("|---|---|---|---|---|---|---|---|")
+            for cond, ts in telem.items():
+                lo, hi = ts["notice_precision_wilson95"]
+                prec_s = (
+                    f"{ts['actionable_notices']}/{ts['total_notices']} "
+                    f"({100 * ts['notice_precision']:.1f}% [{100 * lo:.1f}–{100 * hi:.1f}%])"
+                    if ts["total_notices"]
+                    else "—"
+                )
+                lines.append(
+                    f"| {cond} | {ts['runs']} | {100 * ts['serialisation_ratio_mean']:.1f}% | "
+                    f"{ts['blocked_seconds_mean']:.1f} | {prec_s} | {ts['region_unions_mean']:.1f} | "
+                    f"{ts['detect_latency_median_s']:.3f} | {ts['deliver_latency_median_s']:.3f} |"
+                )
+
     (args.out / "report.md").write_text("\n".join(lines) + "\n")
 
     # Figures.

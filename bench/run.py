@@ -61,6 +61,8 @@ CONDITIONS = {
     "parallel-fileleases": ["--mode", "enforce", "--file-leases", "--no-contracts"],
     "parallel-overlaps": ["--mode", "enforce", "--overlap-warnings", "--no-contracts", "--no-gate"],
     "parallel-allcontracts": ["--mode", "enforce", "--regions", "--all-contracts"],
+    "parallel-no-notices": ["--mode", "enforce", "--regions", "--no-notices"],
+    "parallel-no-gate": ["--mode", "enforce", "--regions", "--no-gate"],
 }
 QUOTA_MARKERS = ("free-limit", "free usage limit", "rate_limit", "rate limit", "usage limit", "quota",
                  "hour limit", "weekly limit", "limit · resets", "hit your limit",
@@ -178,9 +180,17 @@ PROGRESS_EVENTS = {"step_finish", "step-finish", "text", "tool_use", "tool"}
 
 
 def quota_errors(run_dir: Path) -> int:
-    """Agents whose run ended in a provider error (quota, rate limit, network)."""
+    """Agents whose run ended in a provider error (quota, rate limit, network).
+
+    Accepts either a single run directory (`<run_id>/agents/*`) or an `--out`
+    parent directory containing one or more run subdirectories (`<out>/<run_id>/agents/*`).
+    """
+    base = Path(run_dir)
+    files = list(base.glob("agents/*"))
+    if not files:
+        files = list(base.glob("*/agents/*"))
     n = 0
-    for f in Path(run_dir).glob("agents/*"):
+    for f in files:
         hit = False
         if f.suffix == ".jsonl":  # OpenCode events
             # Only a terminal provider error counts: OpenCode retries dropped
